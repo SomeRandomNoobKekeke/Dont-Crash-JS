@@ -34,4 +34,23 @@ export default class ErrorDetails {
       console.error(e)
     }
   }
+
+  toJSONCompatibleObject() {
+    let args = {}
+    for (const key in this.Args) {
+      if (this.Args[key].ToString !== undefined) {
+        args[key] = this.Args[key].ToString()
+      } else {
+        args[key] = this.Args[key].toString() //TODO how is this even possible?
+      }
+    }
+
+    return {
+      Instance: this.Instance.ToString(),
+      Args: args,
+      TargetSite: this.TargetSiteName,
+      Message: this.Message,
+      StackTrace: this.StackTrace,
+    };
+  }
 }
