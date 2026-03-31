@@ -1,22 +1,12 @@
-JSHook.Prefixes.Add(
-  xHost.typeOf(modlib.DontCrash.Mod).GetMethod("DoSomething"),
-  new JSHook.JSPrefix((instance, args, result) => {
-    Console.Log(`JSPrefix instance: [${instance}] args: [${args}] result: [${result}]`)
-    args[1] = "qwefqwefw"
+import DontCrash from 'DontCrash.js';
 
-    Console.Log(JSON.stringify(Object.keys(args)))
-
-    return true;
-  })
+DontCrash.Wrap(
+  xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all)
 )
 
-JSHook.Finalizers.Add(
-  xHost.typeOf(modlib.DontCrash.Mod).GetMethod("DoSomething"),
-  new JSHook.JSFinalizer((instance, args, result, error) => {
-    Console.Log(`JSPrefix instance: [${instance}] args: [${args}] result: [${result}] error: [${error}]`)
-    return null;
-  })
+DontCrash.Wrap(
+  xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Draw", lib.HarmonyLib.AccessTools.all)
 )
 
-Console.Log(modlib.DontCrash.Mod.DoSomething('123', '321'))
+JS.Global.DontCrash = DontCrash
 
