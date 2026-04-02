@@ -29,6 +29,7 @@ export default class TryCatchWrapper {
     try {
       if (error != null) {
         Console.Log(`Ooops, barotrauma just crashed: [${error.Message}]`)
+
         DontCrash.ReportError(
           new ErrorDetails(error, instance, args)
         )

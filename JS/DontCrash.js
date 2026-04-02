@@ -17,11 +17,12 @@ class DontCrash {
   Crash() {
     this.RemoveAllWrappers()
 
-    Console.Log(`Errors that happened in this game session:`)
-    Console.Log(JSON.stringify(this.Errors.map(e => e.toJSONCompatibleObject()), null, 2))
 
-    Console.Log(`i actually don't know how to crash the game from js, kek`)
-    Console.Log(`Propbably need to add some special console command for it`)
+    this.PrintErrors()
+
+    JS.REPL = false
+
+    // lib.Barotrauma.DebugConsole.ExecuteCommand("modcrashtest")
     // JS.Throw(new lib.System.Exception("You Died!"))
     // lib.Barotrauma.DebugConsole.ExecuteCommand("crash")
     // throw new Error("You Died!")
@@ -68,6 +69,22 @@ class DontCrash {
 
   ReportError(error) {
     this.ErrorMap.set(error.StackTrace, error)
+  }
+
+  PrintHelp() {
+    console.log("Dont Crash help:")
+    console.log("Inspect DontCrash object")
+    console.log("DontCrash.Errors is a set of occurred errors, inspect them for details")
+    console.log("DontCrash.Wrap lets you wrap any MethodBase in try catch, you can use TargetSite from ErrorDetails or find your method in lib.Barotrauma with reflection")
+    console.log("DontCrash.Wrappers is array of TryCatchWrappers, you can remove them with DontCrash.Unwrap(wrapper), or DontCrash.RemoveAllWrappers")
+    console.log("Also you can DontCrash.Crash() when you're done (not implemented yet)")
+
+    console.log(this)
+  }
+
+  PrintErrors() {
+    Console.Log(`Errors that happened in this game session:`)
+    Console.Log(JSON.stringify(this.Errors.map(e => e.toJSONCompatibleObject()), null, 2))
   }
 }
 
