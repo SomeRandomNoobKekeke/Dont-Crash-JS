@@ -63,8 +63,9 @@ export default class DontCrashStrategy extends StrategyBase {
   }
 
   LogError(error) {
-    let cleanUp = (s) => s.replaceAll(" in E:\\Barotrauma-development\\Barotrauma\\", "\n     in <BaroDev>\\")
+    let cleanUp = (s) => s.replaceAll(" in E:\\Barotrauma-development\\", "\n     in <BaroDev>\\")
 
+    // had to stack everything in one msg because in crash log they appear in reverse order
     Logger.Log(`>> ${error.Message} (${error.Exception.GetType().ToString()})\nTargetSite: ${Utils.GetMethodFullName(error.TargetSite)}\nStackTrace:\n${cleanUp(error.StackTraceString)}\n--------------------------------------------------------------------------------\n${cleanUp(error.StackTrace.ToString())}\n`)
   }
 
@@ -82,6 +83,10 @@ export default class DontCrashStrategy extends StrategyBase {
     ))
   }
 
+  CreateErrorEventID(event) {
+    return `${event.ErrorDetails.TargetSiteName} ${event.ErrorDetails.Message}`
+  }
+
   Process(event) {
     if (event instanceof HookManagerEvent) {
       if (event instanceof HookAttachedEvent) {
@@ -97,7 +102,16 @@ export default class DontCrashStrategy extends StrategyBase {
 
 
     if (event instanceof MethodErrorEvent) {
-      this.ErrorMap.set(event.TargetSiteName, event.ErrorDetails)
+      let id = this.CreateErrorEventID(event)
+
+      if (this.ErrorMap.has(id)) {
+        let errorDetails = this.ErrorMap.get(id)
+        errorDetails.Happened += 1
+        event.ErrorDetails.Happened = errorDetails.Happened
+      } else {
+        event.ErrorDetails.Happened = 1
+        this.ErrorMap.set(id, event.ErrorDetails)
+      }
 
       if (this.FirstCrash) {
         this.FirstCrash = false
@@ -105,7 +119,7 @@ export default class DontCrashStrategy extends StrategyBase {
         Logger.Warning(`Oops, Barotrauma just crashed >> [${event.ErrorDetails.Message}] at [${Utils.GetMethodName(event.Method)}]`)
         Logger.RedWarning(`Game is now in potentially corrupted state, debug it or quit, it's not safe to play anymore`)
       } else {
-        Logger.Log(`Crash >> [${event.ErrorDetails.Message}] at [${Utils.GetMethodName(event.Method)}]`)
+        Logger.Log(`Crash >> [${event.ErrorDetails.Message}] at [${Utils.GetMethodName(event.Method)}] x${event.ErrorDetails.Happened}`)
       }
 
       if (event.ErrorDetails.TargetSite != event.Method) {
