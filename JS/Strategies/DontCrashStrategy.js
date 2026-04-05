@@ -14,8 +14,12 @@ import {
 
 export default class DontCrashStrategy extends StrategyBase {
   get Exposed() {
+    let strategy = this
     return {
-      Errors: [...this.ErrorMap.values()]
+      get Errors() { return [...strategy.ErrorMap.values()] },
+      get AutoIsolate() { return strategy.AutoIsolate },
+      set AutoIsolate(value) { strategy.AutoIsolate = value },
+      ReportErrorsBeforeQuit() { strategy.ReportErrorsBeforeQuit() }
     }
   }
 

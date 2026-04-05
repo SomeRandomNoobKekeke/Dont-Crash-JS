@@ -1,7 +1,7 @@
-import Debugger from 'Debugger.js';
+import Controller from 'Controller.js';
+import * as Strategies from 'Strategies/Exports.js'
+
+Controller.Strategy = new Strategies.DontCrashStrategy()
 
 
-Debugger.CurrentStrategy = new Debugger.Strategies.DontCrashStrategy()
-
-JS.Global.Debugger = Debugger
-console.log(Debugger)
+console.log(JS.Global.Debugger)

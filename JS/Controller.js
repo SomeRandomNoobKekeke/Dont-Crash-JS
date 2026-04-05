@@ -1,12 +1,17 @@
 import Utils from 'Utils.js';
+import GlobalObjectManager from 'GlobalObjectManager.js';
+
 
 class Controller {
-  Strategy = undefined
+  _Strategy = undefined
 
-  SelectStrategy(strategy) {
-    this.Strategy?.Dispose()
-    this.Strategy = strategy
-    this.Strategy?.Init()
+  get Strategy() { return this._Strategy }
+  set Strategy(value) {
+    this._Strategy?.Dispose()
+    this._Strategy = value
+    this._Strategy?.Init()
+
+    GlobalObjectManager.UpdateGlobalObject()
   }
 
   Process(event) {
