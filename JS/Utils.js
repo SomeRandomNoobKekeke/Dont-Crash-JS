@@ -3,4 +3,8 @@ export default class Utils {
     return methodBase == null ?
       "" : `${methodBase.DeclaringType?.ToString()}.${methodBase.Name}`
   }
+
+  static TypeOf(obj) {
+    return obj.constructor.name
+  }
 }

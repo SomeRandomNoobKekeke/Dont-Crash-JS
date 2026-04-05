@@ -1,13 +1,7 @@
-import DontCrashPublic from 'DontCrashPublic.js';
+import PublicInterface from 'PublicInterface.js';
 
-DontCrashPublic.Wrap(
-  xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all)
-)
 
-DontCrashPublic.Wrap(
-  xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Draw", lib.HarmonyLib.AccessTools.all)
-)
+PublicInterface.CurrentStrategy = new PublicInterface.Strategies.DontCrashStrategy()
 
-JS.Global.DontCrash = DontCrashPublic
-
-DontCrashPublic.PrintHelp()
+JS.Global.Debugger = PublicInterface
+console.log(PublicInterface)
