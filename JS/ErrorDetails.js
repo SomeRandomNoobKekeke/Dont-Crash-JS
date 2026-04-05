@@ -4,6 +4,7 @@ export default class ErrorDetails {
   Exception = undefined
   Instance = undefined
   Args = undefined
+  StackTrace = undefined
 
   TargetSiteName = undefined
   Message = undefined
@@ -11,7 +12,8 @@ export default class ErrorDetails {
   get TargetSite() { return this.Exception.TargetSite }
   get TargetType() { return this.TargetSite?.DeclaringType }
   get Source() { return this.Exception.Source }
-  get StackTrace() { return this.Exception.StackTrace }
+  // get StackTrace() { return new lib.System.Diagnostics.StackTrace(this.Exception, true) } // it's truncated for some reason
+  get StackTraceString() { return this.Exception.StackTrace }
   get InnerException() { return this.Exception.InnerException }
 
 
@@ -19,6 +21,7 @@ export default class ErrorDetails {
     this.Exception = exception
     this.Instance = instance
     this.Args = Object.assign({}, args)
+    this.StackTrace = JSHook.GetStackTrace()
 
     this.TargetSiteName = Utils.GetMethodName(this.TargetSite)
     this.Message = this.Exception.Message

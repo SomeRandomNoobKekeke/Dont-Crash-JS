@@ -6,7 +6,7 @@ class Controller {
   SelectStrategy(strategy) {
     this.Strategy?.Dispose()
     this.Strategy = strategy
-    this.Strategy.Init()
+    this.Strategy?.Init()
   }
 
   Process(event) {

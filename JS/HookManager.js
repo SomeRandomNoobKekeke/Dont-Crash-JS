@@ -3,6 +3,7 @@ import Logger from 'Logger.js';
 import HookBase from 'Hooks/HookBase.js';
 import Controller from 'Controller.js';
 import { HookAttachedEvent, HookDetachedEvent } from 'HookEvents/Exports.js'
+import { Guard } from 'Hooks/Exports.js'
 
 class HookManager {
   Hooks = new Map()
@@ -35,15 +36,21 @@ class HookManager {
 
 
   CreateHookID(hook) {
-    return `${Utils.GetMethodName(hook.Method)} ${Utils.TypeOf(hook)}`
+    return `${Utils.GetMethodFullName(hook.Method)} ${Utils.TypeOf(hook)}`
+  }
+
+  DetachAllGuards() {
+    for (const hook of this.Hooks.values()) {
+      if (hook instanceof Guard) {
+        this.Detach(hook)
+      }
+    }
   }
 
   DetachAll() {
-    for (const hook of this.Hooks.values) {
-      hook.Detach()
+    for (const hook of this.Hooks.values()) {
+      this.Detach(hook)
     }
-
-    this.Hooks.clear()
   }
 
   Attach(hook) {

@@ -2,7 +2,7 @@ import Utils from 'Utils.js';
 import Logger from 'Logger.js';
 import StrategyBase from 'Strategies/StrategyBase.js';
 import HookManager from 'HookManager.js';
-import { Guard } from 'Hooks/Exports.js'
+import { Guard, CrashHandler } from 'Hooks/Exports.js'
 import {
   MethodErrorEvent,
   GuardBreakEvent,
@@ -22,8 +22,9 @@ export default class DontCrashStrategy extends StrategyBase {
   ErrorMap = new Map()
 
 
-  FirstTime = true
+  FirstCrash = true
 
+  AutoIsolate = false
   AlreadyTriedToIsolate = new Set()
 
 
@@ -32,9 +33,12 @@ export default class DontCrashStrategy extends StrategyBase {
   }
 
   TryToIsolate(event) {
+    if (!this.AutoIsolate) return
+
     if (this.AlreadyTriedToIsolate.has(event.ErrorDetails.TargetSite)) {
       return
     }
+
     this.AlreadyTriedToIsolate.add(event.ErrorDetails.TargetSite)
 
     if (this.IsThisAHarmonyPatch(event.ErrorDetails.TargetSite)) {
@@ -46,6 +50,20 @@ export default class DontCrashStrategy extends StrategyBase {
     HookManager.Attach(new Guard(event.ErrorDetails.TargetSite))
   }
 
+  ReportErrorsBeforeQuit() {
+    Logger.Log(`----------------------->>> Crashing <<<-----------------------`)
+    Logger.Log(`Errors that happened in this game session:`)
+    for (const error of this.ErrorMap.values()) {
+      this.LogError(error)
+    }
+  }
+
+  LogError(error) {
+    let cleanUp = (s) => s.replaceAll(" in E:\\Barotrauma-development\\Barotrauma\\", "\n     in <BaroDev>\\")
+
+    Logger.Log(`>> ${error.Message} (${error.Exception.GetType().ToString()})\nTargetSite: ${Utils.GetMethodFullName(error.TargetSite)}\nStackTrace:\n${cleanUp(error.StackTraceString)}\n--------------------------------------------------------------------------------\n${cleanUp(error.StackTrace.ToString())}\n`)
+  }
+
   Init() {
     HookManager.Attach(new Guard(
       xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all)
@@ -53,6 +71,10 @@ export default class DontCrashStrategy extends StrategyBase {
 
     HookManager.Attach(new Guard(
       xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Draw", lib.HarmonyLib.AccessTools.all)
+    ))
+
+    HookManager.Attach(new CrashHandler(
+      this.ReportErrorsBeforeQuit.bind(this)
     ))
   }
 
@@ -71,14 +93,15 @@ export default class DontCrashStrategy extends StrategyBase {
 
 
     if (event instanceof MethodErrorEvent) {
-      this.ErrorMap.set(event.ErrorDetails.StackTrace, event.ErrorDetails)
+      this.ErrorMap.set(event.TargetSiteName, event.ErrorDetails)
 
-      if (this.FirstTime) {
-        this.FirstTime = false
-        Logger.Error(`Oops, Barotrauma just crashed >> at ${Utils.GetMethodName(event.Method)} [${event.ErrorDetails.Message}]`)
-        Logger.Error(`Game is now in potentially corrupted state, debug it or quit, it's not safe to play anymore`)
+      if (this.FirstCrash) {
+        this.FirstCrash = false
+        Logger.AnnoyinPopUp(`Oops, Barotrauma just crashed`)
+        Logger.Warning(`Oops, Barotrauma just crashed >> [${event.ErrorDetails.Message}] at [${Utils.GetMethodName(event.Method)}]`)
+        Logger.RedWarning(`Game is now in potentially corrupted state, debug it or quit, it's not safe to play anymore`)
       } else {
-        Logger.Log(`Crash >> [${event.ErrorDetails.Message}] at ${Utils.GetMethodName(event.Method)}`)
+        Logger.Log(`Crash >> [${event.ErrorDetails.Message}] at [${Utils.GetMethodName(event.Method)}]`)
       }
 
       if (event.ErrorDetails.TargetSite != event.Method) {
@@ -89,12 +112,14 @@ export default class DontCrashStrategy extends StrategyBase {
     }
 
     if (event instanceof GuardBreakEvent) {
-      Logger.Error(`Guard Break >> at ${event.Guard.Method} with [${event.ErrorDetails.Message}]`)
+      Logger.Warning(`Guard Break >> at [${event.Guard.MethodName}] with [${event.ErrorDetails.Message}]`)
+      Logger.Warning(`There's a consistent crash at [${event.Guard.MethodName}]`)
+      Logger.OpenConsole()
       return;
     }
 
     if (event instanceof HookErrorEvent) {
-      Logger.Warning(`Hook Crash >> at ${event.Hook} for [${event.Hook.MethodName}] [${event.jsError}]`)
+      Logger.RedWarning(`Hook Crash >> at [${event.Hook}] for [${event.Hook.MethodName}] [${event.jsError}]`)
       return;
     }
   }
