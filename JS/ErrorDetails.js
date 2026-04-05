@@ -5,12 +5,13 @@ export default class ErrorDetails {
   Instance = undefined
   Args = undefined
 
+  TargetSiteName = undefined
+  Message = undefined
+
   get TargetSite() { return this.Exception.TargetSite }
-  get TargetSiteName() { return Utils.GetMethodName(this.TargetSite) }
   get TargetType() { return this.TargetSite?.DeclaringType }
   get Source() { return this.Exception.Source }
   get StackTrace() { return this.Exception.StackTrace }
-  get Message() { return this.Exception.Message }
   get InnerException() { return this.Exception.InnerException }
 
 
@@ -18,5 +19,8 @@ export default class ErrorDetails {
     this.Exception = exception
     this.Instance = instance
     this.Args = Object.assign({}, args)
+
+    this.TargetSiteName = Utils.GetMethodName(this.TargetSite)
+    this.Message = this.Exception.Message
   }
 }

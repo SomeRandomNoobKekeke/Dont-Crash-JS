@@ -1,6 +1,8 @@
 import Utils from 'Utils.js';
 import Logger from 'Logger.js';
 import HookBase from 'Hooks/HookBase.js';
+import Controller from 'Controller.js';
+import { HookAttachedEvent, HookDetachedEvent } from 'HookEvents/Exports.js'
 
 class HookManager {
   Hooks = new Map()
@@ -8,10 +10,24 @@ class HookManager {
   get HooksByMethod() {
     let result = {}
 
-    for (const hook of this.Hooks.values) {
+    for (const hook of this.Hooks.values()) {
       if (!(hook.MethodName in result)) { result[hook.MethodName] = [] }
 
       result[hook.MethodName].push(hook)
+    }
+
+    return result
+  }
+
+  get HooksByType() {
+    let result = {}
+
+    for (const hook of this.Hooks.values()) {
+      let type = Utils.TypeOf(hook)
+
+      if (!(type in result)) { result[type] = [] }
+
+      result[type].push(hook)
     }
 
     return result
@@ -45,6 +61,7 @@ class HookManager {
 
     this.Hooks.set(id, hook)
     hook.Attach()
+    Controller.Process(new HookAttachedEvent(hook))
   }
 
   Detach(hook) {
@@ -62,6 +79,7 @@ class HookManager {
 
     this.Hooks.delete(id)
     hook.Detach()
+    Controller.Process(new HookDetachedEvent(hook))
   }
 }
 

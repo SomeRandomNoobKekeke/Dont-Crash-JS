@@ -1,1 +1,1 @@
-export { default as Guard } from 'Hooks/Guard.js'
+export { default as Guard } from './Guard.js'

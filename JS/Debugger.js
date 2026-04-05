@@ -4,14 +4,14 @@ import HookManager from 'HookManager.js';
 import Controller from 'Controller.js';
 import Utils from 'Utils.js';
 
-class PublicInterface {
+class Debugger {
   get Hooks() { return Hooks }
   get Strategies() { return Strategies }
   get HookManager() { return HookManager }
   get CurrentStrategy() { return Controller.Strategy }
   set CurrentStrategy(value) { return Controller.SelectStrategy(value) }
-  get State() { return CurrentStrategy.Exposed }
+  get State() { return this.CurrentStrategy.Exposed }
   get Utils() { return Utils }
 }
 
-export default new PublicInterface()
+export default new Debugger()

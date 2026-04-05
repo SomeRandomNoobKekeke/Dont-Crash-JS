@@ -1,7 +1,7 @@
-import PublicInterface from 'PublicInterface.js';
+import Debugger from 'Debugger.js';
 
 
-PublicInterface.CurrentStrategy = new PublicInterface.Strategies.DontCrashStrategy()
+Debugger.CurrentStrategy = new Debugger.Strategies.DontCrashStrategy()
 
-JS.Global.Debugger = PublicInterface
-console.log(PublicInterface)
+JS.Global.Debugger = Debugger
+console.log(Debugger)
