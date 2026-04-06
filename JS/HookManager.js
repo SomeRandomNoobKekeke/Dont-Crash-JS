@@ -34,9 +34,19 @@ class HookManager {
     return result
   }
 
+  // GetHook(methodBase, typeName) {
+  //   let id = this.CreateHookID2(methodBase, typeName)
+  //   console.log(id)
+  //   return this.Hooks.get(id)
+  // }
+
 
   CreateHookID(hook) {
-    return `${Utils.GetMethodFullName(hook.Method)} ${Utils.TypeOf(hook)}`
+    return this.CreateHookID2(hook.Method, Utils.TypeOf(hook))
+  }
+
+  CreateHookID2(methodBase, typeName) {
+    return `${Utils.GetMethodFullName(methodBase)} ${typeName}`
   }
 
   DetachAllGuards() {

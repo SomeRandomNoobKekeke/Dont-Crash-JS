@@ -7,6 +7,10 @@ import Utils from 'Utils.js';
 class Debugger {
   get Hooks() { return Hooks }
   get Strategies() { return Strategies }
+  get HookManager() { return HookManager }
+
+  get HooksByMethod() { return HookManager.HooksByMethod }
+  get HooksByType() { return HookManager.HooksByType }
 
   get Strategy() { return Controller.Strategy }
   set Strategy(value) { Controller.Strategy = value }
@@ -15,6 +19,7 @@ class Debugger {
   DetachAll() { HookManager.DetachAll() }
   Attach(hook) { HookManager.Attach(hook) }
   Detach(hook) { HookManager.Detach(hook) }
+  // GetHook(methodBase, typeName) { HookManager.GetHook(methodBase, typeName) }
   Help() { GlobalObjectManager.PrintHelp() }
 }
 

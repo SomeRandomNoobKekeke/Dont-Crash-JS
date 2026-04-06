@@ -14,12 +14,13 @@ import {
 
 export default class DontCrashStrategy extends StrategyBase {
   get Exposed() {
-    let strategy = this
+    let self = this
     return {
-      get Errors() { return [...strategy.ErrorMap.values()] },
-      get AutoIsolate() { return strategy.AutoIsolate },
-      set AutoIsolate(value) { strategy.AutoIsolate = value },
-      ReportErrorsBeforeQuit() { strategy.ReportErrorsBeforeQuit() }
+      get Errors() { return [...self.ErrorMap.values()] },
+      get AutoIsolate() { return self.AutoIsolate },
+      set AutoIsolate(value) { self.AutoIsolate = value },
+      ReportErrorsBeforeQuit() { self.ReportErrorsBeforeQuit() },
+      Crash() { self.Crash() },
     }
   }
 
@@ -31,6 +32,12 @@ export default class DontCrashStrategy extends StrategyBase {
   AutoIsolate = false
   AlreadyTriedToIsolate = new Set()
 
+  Crash() {
+    //nevermind, there's absolutely no way to crash the game
+    // JS.Throw("you died")
+    HookManager.DetachAllGuards()
+    Console.Log("unfortunately, can't crash the game from js, use 'crash' console command")
+  }
 
   IsThisAHarmonyPatch(methodBase) {
     return methodBase.DeclaringType == null
