@@ -27,7 +27,8 @@ export default class GlobalObjectManager {
   static UpdateGlobalObject() {
     let global = new Debugger()
 
-    Object.assign(global, Controller.Strategy.Exposed)
+    Object.defineProperties(global, Object.getOwnPropertyDescriptors(Controller.Strategy.Exposed));
+    // Object.assign(global, Controller.Strategy.Exposed)
 
     JS.Global.Debugger = global
   }
