@@ -1,6 +1,4 @@
 import HookBase from 'Hooks/HookBase.js';
-import Utils from 'Utils.js';
-import Controller from 'Controller.js';
 
 export default class CrashHandler extends HookBase {
 

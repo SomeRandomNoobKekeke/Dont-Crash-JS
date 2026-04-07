@@ -2,7 +2,7 @@ import Utils from 'Utils.js';
 import Logger from 'Logger.js';
 import StrategyBase from 'Strategies/StrategyBase.js';
 import HookManager from 'HookManager.js';
-import { Guard, CrashHandler } from 'Hooks/Exports.js'
+import { Guard, CrashHandler, Thrower, OneTimeThrower } from 'Hooks/Exports.js'
 import {
   MethodErrorEvent,
   GuardBreakEvent,
@@ -33,10 +33,11 @@ export default class DontCrashStrategy extends StrategyBase {
   AlreadyTriedToIsolate = new Set()
 
   Crash() {
-    //nevermind, there's absolutely no way to crash the game
-    // JS.Throw("you died")
     HookManager.DetachAllGuards()
-    Console.Log("unfortunately, can't crash the game from js, use 'crash' console command")
+
+    new OneTimeThrower(
+      xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all)
+    ).Attach()
   }
 
   IsThisAHarmonyPatch(methodBase) {
