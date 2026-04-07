@@ -5,18 +5,17 @@ import Controller from 'Controller.js';
 import Utils from 'Utils.js';
 
 class Debugger {
-  get Hooks() { return Hooks }
-  get Strategies() { return Strategies }
-  get HookManager() { return HookManager }
-
-  get HooksByMethod() { return HookManager.HooksByMethod }
+  get HookTypes() { return Hooks }
+  get Hooks() { return HookManager.HooksByMethod }
   get HooksByType() { return HookManager.HooksByType }
 
+  get HookManager() { return HookManager }
+
+  get Strategies() { return Strategies }
   get Strategy() { return Controller.Strategy }
   set Strategy(value) { Controller.Strategy = value }
 
-  DetachAllGuards() { HookManager.DetachAllGuards() }
-  DetachAll() { HookManager.DetachAll() }
+  DetachAll(what) { HookManager.DetachAll(what) }
   Attach(hook) { HookManager.Attach(hook) }
   Detach(hook) { HookManager.Detach(hook) }
   // GetHook(methodBase, typeName) { HookManager.GetHook(methodBase, typeName) }
@@ -31,6 +30,7 @@ export default class GlobalObjectManager {
     // Object.assign(global, Controller.Strategy.Exposed)
 
     JS.Global.Debugger = global
+    JS.Global.d = global
   }
 
   static PrintHelp() {

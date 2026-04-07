@@ -1,1 +1,1 @@
-export { default as DontCrashStrategy } from './DontCrashStrategy.js'
+export { default as DontCrashStrategy } from './DontCrash/Strategy.js'

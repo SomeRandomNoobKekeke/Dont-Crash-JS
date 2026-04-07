@@ -3,7 +3,7 @@ import Logger from 'Logger.js';
 import HookBase from 'Hooks/HookBase.js';
 import Controller from 'Controller.js';
 import { HookAttachedEvent, HookDetachedEvent } from 'HookEvents/Exports.js'
-import { Guard } from 'Hooks/Exports.js'
+import * as Hooks from 'Hooks/Exports.js'
 
 class HookManager {
   Hooks = new Map()
@@ -12,9 +12,9 @@ class HookManager {
     let result = {}
 
     for (const hook of this.Hooks.values()) {
-      if (!(hook.MethodName in result)) { result[hook.MethodName] = [] }
+      if (!(hook.MethodName in result)) { result[hook.MethodName] = {} }
 
-      result[hook.MethodName].push(hook)
+      result[hook.MethodName][Utils.TypeOf(hook)] = hook
     }
 
     return result
@@ -26,19 +26,27 @@ class HookManager {
     for (const hook of this.Hooks.values()) {
       let type = Utils.TypeOf(hook)
 
-      if (!(type in result)) { result[type] = [] }
+      if (!(type in result)) { result[type] = {} }
 
-      result[type].push(hook)
+      result[type][hook.MethodName] = hook
     }
 
     return result
   }
 
-  // GetHook(methodBase, typeName) {
-  //   let id = this.CreateHookID2(methodBase, typeName)
-  //   console.log(id)
-  //   return this.Hooks.get(id)
-  // }
+  HasHook(methodBase, typeName) {
+    return this.GetHook(methodBase, typeName) != null
+  }
+
+  GetHook(methodBase, typeName) {
+    if (!xHost.isType(lib.System.Reflection.MethodBase, methodBase)) {
+      Logger.Warning(`arg1 should be MethodBase`)
+      return
+    }
+
+    let id = this.CreateHookID2(methodBase, typeName)
+    return this.Hooks.get(id)
+  }
 
 
   CreateHookID(hook) {
@@ -49,17 +57,39 @@ class HookManager {
     return `${Utils.GetMethodFullName(methodBase)} ${typeName}`
   }
 
-  DetachAllGuards() {
+
+  DetachAll(what) {
+    if (xHost.isType(lib.System.Reflection.MethodBase, what)) {
+      this.DetachAllFromMethod(what)
+      return
+    }
+
+    if (typeof what === 'string') {
+      this.DetachAllTypeOfHooks(what)
+      return
+    }
+
+    Logger.Warning('what should be either a MethodBase or hook type name')
+  }
+
+  DetachAllFromMethod(methodBase) {
     for (const hook of this.Hooks.values()) {
-      if (hook instanceof Guard) {
+      if (hook.Method == methodBase) {
         this.Detach(hook)
       }
     }
   }
 
-  DetachAll() {
+  DetachAllTypeOfHooks(type) {
+    if (!Object.keys(Hooks).includes(type)) {
+      Logger.Warning(`there's not such hook type [${type}], valid types are: ${JSON.stringify(Object.keys(Hooks))}`)
+      return
+    }
+
     for (const hook of this.Hooks.values()) {
-      this.Detach(hook)
+      if (Utils.TypeOf(hook) == type) {
+        this.Detach(hook)
+      }
     }
   }
 

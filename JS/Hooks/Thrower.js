@@ -3,6 +3,12 @@ import HookBase from 'Hooks/HookBase.js';
 export default class Thrower extends HookBase {
   ThrewOnce = false
 
+  ThrowChance = 1.0
+
+  ThrowOnce() {
+
+  }
+
   ThrowFunc(instance, args, result, exception) {
 
     if (!this.ThrewOnce) {

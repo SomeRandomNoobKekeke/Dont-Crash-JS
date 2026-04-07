@@ -8,6 +8,8 @@ import GuardBreakEvent from 'HookEvents/GuardBreakEvent.js';
 import HookErrorEvent from 'HookEvents/HookErrorEvent.js';
 
 export default class Guard extends HookBase {
+  Errors = []
+
   ErrorCount = 0
   BreakThreshold = 3
 
@@ -15,14 +17,15 @@ export default class Guard extends HookBase {
   GuardFunc(instance, args, result, exception) {
     try {
       if (exception != null) {
+        let errorDetails = new ErrorDetails(exception, instance, args)
+        this.Errors.push(errorDetails)
+
         Controller.Process(new MethodErrorEvent(
-          this.Method, this, new ErrorDetails(exception, instance, args)
+          this.Method, this, errorDetails
         ))
 
         if (this.ErrorCount++ == this.BreakThreshold) {
-          Controller.Process(new GuardBreakEvent(
-            this, new ErrorDetails(exception, instance, args)
-          ))
+          Controller.Process(new GuardBreakEvent(this, errorDetails))
         }
       }
       return null;

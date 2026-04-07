@@ -21,6 +21,7 @@ export default class DontCrashStrategy extends StrategyBase {
       set AutoIsolate(value) { self.AutoIsolate = value },
       ReportErrorsBeforeQuit() { self.ReportErrorsBeforeQuit() },
       Crash() { self.Crash() },
+      GetMethod(path, flags) { return self.GetMethod(path, flags) },
     }
   }
 
@@ -32,8 +33,10 @@ export default class DontCrashStrategy extends StrategyBase {
   AutoIsolate = false
   AlreadyTriedToIsolate = new Set()
 
+
+
   Crash() {
-    HookManager.DetachAllGuards()
+    HookManager.DetachAll("Guard")
 
     new OneTimeThrower(
       xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all)
@@ -91,9 +94,7 @@ export default class DontCrashStrategy extends StrategyBase {
     ))
   }
 
-  CreateErrorEventID(event) {
-    return `${event.ErrorDetails.TargetSiteName} ${event.ErrorDetails.Message}`
-  }
+
 
   Process(event) {
     if (event instanceof HookManagerEvent) {
@@ -108,9 +109,12 @@ export default class DontCrashStrategy extends StrategyBase {
       return
     }
 
+    function CreateErrorEventID(event) {
+      return `${event.ErrorDetails.TargetSiteName} ${event.ErrorDetails.Message}`
+    }
 
     if (event instanceof MethodErrorEvent) {
-      let id = this.CreateErrorEventID(event)
+      let id = CreateErrorEventID(event)
 
       if (this.ErrorMap.has(id)) {
         let errorDetails = this.ErrorMap.get(id)
