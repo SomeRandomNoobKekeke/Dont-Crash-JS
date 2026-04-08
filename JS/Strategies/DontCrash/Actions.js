@@ -25,6 +25,24 @@ export default new class Actions {
     }
   }
 
+  MapArgs(methodBase, mapper) {
+    if (mapper == null) {
+      let hook = HookManager.GetHook(methodBase, "ArgMapper")
+      if (hook != null) HookManager.Detach(hook)
+    } else {
+      HookManager.Attach(new Hooks.ArgMapper(methodBase, mapper))
+    }
+  }
+
+  LogArgs(methodBase) {
+    let hook = HookManager.GetHook(methodBase, "ArgLogger")
+    if (hook == null) {
+      HookManager.Attach(new Hooks.ArgLogger(methodBase))
+    } else {
+      HookManager.Detach(hook)
+    }
+  }
+
 
   ThrowAt(methodBase, count = 1) {
     HookManager.Attach(new Hooks.Thrower(methodBase, count))

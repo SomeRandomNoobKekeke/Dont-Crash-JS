@@ -13,6 +13,8 @@ export default class DontCrashStrategy extends StrategyBase {
       Guard(methodBase) { return self.Guard(methodBase) },
       RemoveGuard(methodBase) { return self.RemoveGuard(methodBase) },
       Fallback(methodBase, customFinalizer) { return self.Fallback(methodBase, customFinalizer) },
+      MapArgs(methodBase, mapper) { return self.MapArgs(methodBase, mapper) },
+      LogArgs(methodBase) { return self.LogArgs(methodBase) },
       ThrowAt(methodBase, count) { return self.ThrowAt(methodBase, count) },
       EndSpriteBatch() { return self.EndSpriteBatch() },
 
@@ -35,6 +37,8 @@ export default class DontCrashStrategy extends StrategyBase {
   Guard = Actions.Guard.bind(this)
   RemoveGuard = Actions.RemoveGuard.bind(this)
   Fallback = Actions.Fallback.bind(this)
+  MapArgs = Actions.MapArgs.bind(this)
+  LogArgs = Actions.LogArgs.bind(this)
   ThrowAt = Actions.ThrowAt.bind(this)
   Crash = Actions.Crash.bind(this)
   TryToIsolate = Actions.TryToIsolate.bind(this)
@@ -58,6 +62,8 @@ export default class DontCrashStrategy extends StrategyBase {
         return exception
       }
     )
+
+
 
     HookManager.Attach(new Hooks.CrashHandler(this.ReportErrorsBeforeQuit))
   }
