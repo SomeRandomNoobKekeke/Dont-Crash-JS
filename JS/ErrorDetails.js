@@ -23,6 +23,8 @@ export default class ErrorDetails {
     this.Args = Object.assign({}, args)
     this.StackTrace = JSHook.GetStackTrace()
 
+
+
     this.TargetSiteName = Utils.GetMethodFullName(this.TargetSite)
     this.Message = this.Exception.Message
   }

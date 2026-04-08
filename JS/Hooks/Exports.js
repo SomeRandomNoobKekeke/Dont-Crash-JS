@@ -1,6 +1,7 @@
 export { default as Guard } from './Guard.js'
 export { default as CrashHandler } from './CrashHandler.js'
 export { default as Thrower } from './Thrower.js'
+export { default as ChanceThrower } from './ChanceThrower.js'
 export { default as Fallback } from './Fallback.js'
 export { default as ArgMapper } from './ArgMapper.js'
 export { default as ArgLogger } from './ArgLogger.js'

@@ -6,7 +6,7 @@ export default class Thrower extends HookBase {
   LeftToThrow = 0
   Active = false
 
-  constructor(method, count) {
+  constructor(method, count = 1) {
     super(method)
 
     if (count !== undefined) {
@@ -20,29 +20,45 @@ export default class Thrower extends HookBase {
     this.LeftToThrow = count
   }
 
-  ThrowFunc(instance, args, result, exception) {
+  ShouldThrow = false
+
+  SkipOriginalPrefix(instance, args, result) {
     if (this.Active) {
       if (this.LeftToThrow-- <= 0) {
         this.Active = false
 
         Controller.Process(new ThrowerStopedEvent(this))
-        return null
+        this.ShouldThrow = false
+        return true
       }
 
-      return new lib.System.Exception("balls")
+      this.ShouldThrow = true
+      return false
     }
 
-    return null
+    this.ShouldThrow = false
+    return true
   }
 
-  HookID = undefined
+  ThrowingFinalizer(instance, args, result, exception) {
+    if (this.ShouldThrow) {
+      return new lib.System.Exception("balls")
+    } else {
+      return exception
+    }
+  }
+
+  PrefixHookID = undefined
+  FinalizerHookID = undefined
 
   Attach() {
-    this.HookID = JSHook.Finalizers.Add(this.Method, new JSHook.JSFinalizer(this.ThrowFunc.bind(this)))
+    this.PrefixHookID = JSHook.Prefixes.Add(this.Method, new JSHook.JSPrefix(this.SkipOriginalPrefix.bind(this)), 700)
+    this.FinalizerHookID = JSHook.Finalizers.Add(this.Method, new JSHook.JSFinalizer(this.ThrowingFinalizer.bind(this)), 700)
   }
 
   Detach() {
-    JSHook.Finalizers.Remove(this.Method, this.HookID)
+    JSHook.Prefixes.Remove(this.Method, this.PrefixHookID)
+    JSHook.Finalizers.Remove(this.Method, this.FinalizerHookID)
   }
 
 

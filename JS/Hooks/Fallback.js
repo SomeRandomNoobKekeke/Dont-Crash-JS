@@ -30,7 +30,7 @@ export default class Fallback extends HookBase {
   HookID = undefined
 
   Attach() {
-    this.HookID = JSHook.Finalizers.Add(this.Method, new JSHook.JSFinalizer(this.HookFunc.bind(this)), 700)
+    this.HookID = JSHook.Finalizers.Add(this.Method, new JSHook.JSFinalizer(this.HookFunc.bind(this)), 600)
   }
 
   Detach() {

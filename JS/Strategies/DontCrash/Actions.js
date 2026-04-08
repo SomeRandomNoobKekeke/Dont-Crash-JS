@@ -8,7 +8,7 @@ import * as HookEvent from 'HookEvents/Exports.js'
 export default new class Actions {
 
   Guard(methodBase) {
-    HookManager.Attach(new Hooks.Guard(methodBase))
+    return HookManager.Attach(new Hooks.Guard(methodBase))
   }
 
   RemoveGuard(methodBase) {
@@ -21,7 +21,7 @@ export default new class Actions {
       let hook = HookManager.GetHook(methodBase, "Fallback")
       if (hook != null) HookManager.Detach(hook)
     } else {
-      HookManager.Attach(new Hooks.Fallback(methodBase, fallback))
+      return HookManager.Attach(new Hooks.Fallback(methodBase, fallback))
     }
   }
 
@@ -30,14 +30,14 @@ export default new class Actions {
       let hook = HookManager.GetHook(methodBase, "ArgMapper")
       if (hook != null) HookManager.Detach(hook)
     } else {
-      HookManager.Attach(new Hooks.ArgMapper(methodBase, mapper))
+      return HookManager.Attach(new Hooks.ArgMapper(methodBase, mapper))
     }
   }
 
   LogArgs(methodBase) {
     let hook = HookManager.GetHook(methodBase, "ArgLogger")
     if (hook == null) {
-      HookManager.Attach(new Hooks.ArgLogger(methodBase))
+      return HookManager.Attach(new Hooks.ArgLogger(methodBase))
     } else {
       HookManager.Detach(hook)
     }
@@ -48,20 +48,29 @@ export default new class Actions {
       let hook = HookManager.GetHook(methodBase, "CustomPrefix")
       if (hook != null) HookManager.Detach(hook)
     } else {
-      HookManager.Attach(new Hooks.CustomPrefix(methodBase, prefix))
+      return HookManager.Attach(new Hooks.CustomPrefix(methodBase, prefix))
     }
   }
 
 
   ThrowAt(methodBase, count = 1) {
-    HookManager.Attach(new Hooks.Thrower(methodBase, count))
+    return HookManager.Attach(new Hooks.Thrower(methodBase, count))
+  }
+
+  ThrowChanceAt(methodBase, throwProbability) {
+    if (throwProbability <= 0) {
+      let hook = HookManager.GetHook(methodBase, "ChanceThrower")
+      if (hook != null) HookManager.Detach(hook)
+    } else {
+      return HookManager.Attach(new Hooks.ChanceThrower(methodBase, throwProbability))
+    }
   }
 
   Crash() {
     HookManager.DetachAll("Guard")
 
     HookManager.Attach(new Hooks.Thrower(
-      xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all), 1
+      xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all)
     ))
   }
 
@@ -91,15 +100,19 @@ export default new class Actions {
   ReportErrorsBeforeQuit() {
     Logger.Log(`----------------------->>> Crashing <<<-----------------------`)
     Logger.Log(`Errors that happened in this game session:`)
+
+
+    function LogError(error) {
+      let cleanUp = (s) => s.replaceAll(" in E:\\Barotrauma-development\\", "\n     in <BaroDev>\\")
+
+      // had to stack everything in one msg because in crash log they appear in reverse order
+      Logger.Log(`>> ${error.Message} (${error.Exception.GetType().ToString()})\nTargetSite: ${Utils.GetMethodFullName(error.TargetSite)}\nStackTrace:\n${cleanUp(error.StackTraceString)}\n--------------------------------------------------------------------------------\n${cleanUp(error.StackTrace.ToString())}\n`)
+    }
+
     for (const error of this.ErrorMap.values()) {
-      this.LogError(error.ErrorDetails)
+      LogError(error.ErrorDetails)
     }
   }
 
-  LogError(error) {
-    let cleanUp = (s) => s.replaceAll(" in E:\\Barotrauma-development\\", "\n     in <BaroDev>\\")
 
-    // had to stack everything in one msg because in crash log they appear in reverse order
-    Logger.Log(`>> ${error.Message} (${error.Exception.GetType().ToString()})\nTargetSite: ${Utils.GetMethodFullName(error.TargetSite)}\nStackTrace:\n${cleanUp(error.StackTraceString)}\n--------------------------------------------------------------------------------\n${cleanUp(error.StackTrace.ToString())}\n`)
-  }
 }

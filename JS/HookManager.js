@@ -109,6 +109,7 @@ class HookManager {
     this.Hooks.set(id, hook)
     hook.Attach()
     Controller.Process(new HookAttachedEvent(hook))
+    return hook
   }
 
   Detach(hook) {
@@ -127,6 +128,7 @@ class HookManager {
     this.Hooks.delete(id)
     hook.Detach()
     Controller.Process(new HookDetachedEvent(hook))
+    return hook
   }
 }
 
