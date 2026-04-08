@@ -22,7 +22,7 @@ export default class Fallback extends HookBase {
     if (typeof fallback == 'function') {
       this.Func = fallback
     } else {
-      throw new Error("fallback must be a function(instance, args, result, exception) => exception")
+      throw new Error("fallback must be Exception function(instance, args, result, exception)")
       this.Func = () => exception
     }
   }

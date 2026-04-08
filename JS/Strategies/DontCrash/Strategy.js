@@ -15,6 +15,7 @@ export default class DontCrashStrategy extends StrategyBase {
       Fallback(methodBase, customFinalizer) { return self.Fallback(methodBase, customFinalizer) },
       MapArgs(methodBase, mapper) { return self.MapArgs(methodBase, mapper) },
       LogArgs(methodBase) { return self.LogArgs(methodBase) },
+      AddCustomPrefix(methodBase, prefix) { return self.AddCustomPrefix(methodBase, prefix) },
       ThrowAt(methodBase, count) { return self.ThrowAt(methodBase, count) },
       EndSpriteBatch() { return self.EndSpriteBatch() },
 
@@ -39,6 +40,7 @@ export default class DontCrashStrategy extends StrategyBase {
   Fallback = Actions.Fallback.bind(this)
   MapArgs = Actions.MapArgs.bind(this)
   LogArgs = Actions.LogArgs.bind(this)
+  AddCustomPrefix = Actions.AddCustomPrefix.bind(this)
   ThrowAt = Actions.ThrowAt.bind(this)
   Crash = Actions.Crash.bind(this)
   TryToIsolate = Actions.TryToIsolate.bind(this)

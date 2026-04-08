@@ -43,6 +43,15 @@ export default new class Actions {
     }
   }
 
+  AddCustomPrefix(methodBase, prefix) {
+    if (prefix == null) {
+      let hook = HookManager.GetHook(methodBase, "CustomPrefix")
+      if (hook != null) HookManager.Detach(hook)
+    } else {
+      HookManager.Attach(new Hooks.CustomPrefix(methodBase, prefix))
+    }
+  }
+
 
   ThrowAt(methodBase, count = 1) {
     HookManager.Attach(new Hooks.Thrower(methodBase, count))
