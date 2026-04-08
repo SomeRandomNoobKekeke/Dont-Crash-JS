@@ -12,7 +12,9 @@ export default class DontCrashStrategy extends StrategyBase {
     return {
       Guard(methodBase) { return self.Guard(methodBase) },
       RemoveGuard(methodBase) { return self.RemoveGuard(methodBase) },
-      ThrowAt(methodBase, probability) { return self.ThrowAt(methodBase, probability) },
+      Fallback(methodBase, customFinalizer) { return self.Fallback(methodBase, customFinalizer) },
+      ThrowAt(methodBase, count) { return self.ThrowAt(methodBase, count) },
+      EndSpriteBatch() { return self.EndSpriteBatch() },
 
       get Errors() { return [...self.ErrorMap.values()] },
       get AutoIsolate() { return self.AutoIsolate },
@@ -32,6 +34,7 @@ export default class DontCrashStrategy extends StrategyBase {
 
   Guard = Actions.Guard.bind(this)
   RemoveGuard = Actions.RemoveGuard.bind(this)
+  Fallback = Actions.Fallback.bind(this)
   ThrowAt = Actions.ThrowAt.bind(this)
   Crash = Actions.Crash.bind(this)
   TryToIsolate = Actions.TryToIsolate.bind(this)
@@ -43,6 +46,18 @@ export default class DontCrashStrategy extends StrategyBase {
   Init() {
     this.Guard(xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Update", lib.HarmonyLib.AccessTools.all))
     this.Guard(xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Draw", lib.HarmonyLib.AccessTools.all))
+
+    this.Fallback(
+      xHost.typeOf(lib.Barotrauma.GameMain).GetMethod("Draw", lib.HarmonyLib.AccessTools.all),
+      (instance, args, result, exception) => {
+        if (exception != null && exception.Message == "Begin cannot be called again until End has been successfully called.") {
+          Logger.Warning(`SpriteBatch.End hasn't been called`)
+          this.EndSpriteBatch()
+        }
+
+        return exception
+      }
+    )
 
     HookManager.Attach(new Hooks.CrashHandler(this.ReportErrorsBeforeQuit))
   }
@@ -88,11 +103,6 @@ export default class DontCrashStrategy extends StrategyBase {
         Logger.RedWarning(`Game is now in potentially corrupted state, debug it or quit, it's not safe to play anymore`)
       } else {
         Logger.Log(`Crash >> [${event.ErrorDetails.Message}] at [${Utils.GetMethodName(event.Method)}] x${event.ErrorDetails.Happened}`)
-      }
-
-
-      if (event.ErrorDetails.Message == "Begin cannot be called again until End has been successfully called.") {
-        this.EndSpriteBatch()
       }
 
       if (event.ErrorDetails.TargetSite != event.Method) {

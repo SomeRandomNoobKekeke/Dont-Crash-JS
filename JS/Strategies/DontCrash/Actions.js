@@ -16,6 +16,15 @@ export default new class Actions {
     if (guard != null) HookManager.Detach(guard)
   }
 
+  Fallback(methodBase, fallback) {
+    if (fallback == null) {
+      let hook = HookManager.GetHook(methodBase, "Fallback")
+      if (hook != null) HookManager.Detach(hook)
+    } else {
+      HookManager.Attach(new Hooks.Fallback(methodBase, fallback))
+    }
+  }
+
 
   ThrowAt(methodBase, count = 1) {
     HookManager.Attach(new Hooks.Thrower(methodBase, count))
@@ -31,7 +40,7 @@ export default new class Actions {
 
   EndSpriteBatch() {
     // lib.Barotrauma.GameMain.spriteBatch.End()
-    Logger.Log(">> Calling GameMain.spriteBatch.End() :BaroDev(wide):")
+    Logger.Log(">> Calling GameMain.spriteBatch.End() manually :BaroDev(wide):")
 
     xHost.typeOf(lib.Barotrauma.GameMain)
       .GetField('spriteBatch', lib.HarmonyLib.AccessTools.all)

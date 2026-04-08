@@ -14,6 +14,10 @@ export default class HookBase {
   }
 
   constructor(method) {
+    if (!xHost.isType(lib.System.Reflection.MethodBase, method)) {
+      throw new Error('hook method must be a MethodBase')
+    }
+
     this.Method = method
   }
 

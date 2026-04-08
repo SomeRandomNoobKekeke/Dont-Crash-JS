@@ -6,6 +6,14 @@ export default class Thrower extends HookBase {
   LeftToThrow = 0
   Active = false
 
+  constructor(method, count) {
+    super(method)
+
+    if (count !== undefined) {
+      this.Throw(count)
+    }
+  }
+
   Throw(count) {
     if (count <= 0) return
     this.Active = true
@@ -37,11 +45,5 @@ export default class Thrower extends HookBase {
     JSHook.Finalizers.Remove(this.Method, this.HookID)
   }
 
-  constructor(method, count) {
-    super(method)
 
-    if (count !== undefined) {
-      this.Throw(count)
-    }
-  }
 }
