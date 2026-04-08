@@ -1,20 +1,29 @@
 import HookBase from 'Hooks/HookBase.js';
+import { ThrowerStopedEvent } from 'HookEvents/Exports.js';
+import Controller from 'Controller.js';
 
 export default class Thrower extends HookBase {
-  ThrewOnce = false
+  LeftToThrow = 0
+  Active = false
 
-  ThrowChance = 1.0
-
-  ThrowOnce() {
-
+  Throw(count) {
+    if (count <= 0) return
+    this.Active = true
+    this.LeftToThrow = count
   }
 
   ThrowFunc(instance, args, result, exception) {
+    if (this.Active) {
+      if (this.LeftToThrow-- <= 0) {
+        this.Active = false
 
-    if (!this.ThrewOnce) {
-      this.ThrewOnce = true
-      return new lib.System.Exception("You Died!")
+        Controller.Process(new ThrowerStopedEvent(this))
+        return null
+      }
+
+      return new lib.System.Exception("balls")
     }
+
     return null
   }
 
@@ -26,5 +35,13 @@ export default class Thrower extends HookBase {
 
   Detach() {
     JSHook.Finalizers.Remove(this.Method, this.HookID)
+  }
+
+  constructor(method, count) {
+    super(method)
+
+    if (count !== undefined) {
+      this.Throw(count)
+    }
   }
 }

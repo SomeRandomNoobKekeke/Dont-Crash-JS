@@ -60,7 +60,7 @@ class HookManager {
 
   DetachAll(what) {
     if (xHost.isType(lib.System.Reflection.MethodBase, what)) {
-      this.DetachAllFromMethod(what)
+      this.DetachAllHooksFromMethod(what)
       return
     }
 
@@ -72,7 +72,7 @@ class HookManager {
     Logger.Warning('what should be either a MethodBase or hook type name')
   }
 
-  DetachAllFromMethod(methodBase) {
+  DetachAllHooksFromMethod(methodBase) {
     for (const hook of this.Hooks.values()) {
       if (hook.Method == methodBase) {
         this.Detach(hook)

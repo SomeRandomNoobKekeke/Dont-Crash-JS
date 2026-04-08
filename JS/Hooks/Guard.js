@@ -3,9 +3,7 @@ import Utils from 'Utils.js';
 import Controller from 'Controller.js';
 import ErrorDetails from 'ErrorDetails.js';
 
-import MethodErrorEvent from 'HookEvents/MethodErrorEvent.js';
-import GuardBreakEvent from 'HookEvents/GuardBreakEvent.js';
-import HookErrorEvent from 'HookEvents/HookErrorEvent.js';
+import { MethodErrorEvent, GuardBreakEvent, HookErrorEvent } from 'HookEvents/Exports.js';
 
 export default class Guard extends HookBase {
   Errors = []
