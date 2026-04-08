@@ -106,7 +106,7 @@ export default new class Actions {
       let cleanUp = (s) => s.replaceAll(" in E:\\Barotrauma-development\\", "\n     in <BaroDev>\\")
 
       // had to stack everything in one msg because in crash log they appear in reverse order
-      Logger.Log(`>> ${error.Message} (${error.Exception.GetType().ToString()})\nTargetSite: ${Utils.GetMethodFullName(error.TargetSite)}\nStackTrace:\n${cleanUp(error.StackTraceString)}\n--------------------------------------------------------------------------------\n${cleanUp(error.StackTrace.ToString())}\n`)
+      Logger.Log(`>> ${error.Message} (${error.Exception.GetType().ToString()})\nTargetSite: ${Utils.GetMethodFullName(error.TargetSite)}\nStackTrace:\n${cleanUp(error.StackTraceString)}\n   --------------------------------------------------------------------------------\n${cleanUp(error.StackTrace.ToString())}\n`)
     }
 
     for (const error of this.ErrorMap.values()) {
