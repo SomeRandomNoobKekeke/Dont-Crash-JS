@@ -28,10 +28,10 @@ export default class ArgMapper extends HookBase {
   HookID = undefined
 
   Attach() {
-    this.HookID = JSHook.Prefixes.Add(this.Method, new JSHook.JSPrefix(this.HookFunc.bind(this)), 600)
+    this.HookID = API.JSHook.Prefixes.Add(this.Method, this.HookFunc.bind(this), 600)
   }
 
   Detach() {
-    JSHook.Prefixes.Remove(this.Method, this.HookID)
+    API.JSHook.Prefixes.Remove(this.Method, this.HookID)
   }
 }

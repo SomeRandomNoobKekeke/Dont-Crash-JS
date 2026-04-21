@@ -38,10 +38,10 @@ export default class Guard extends HookBase {
   HookID = undefined
 
   Attach() {
-    this.HookID = JSHook.Finalizers.Add(this.Method, new JSHook.JSFinalizer(this.GuardFunc.bind(this)), 400)
+    this.HookID = API.JSHook.Finalizers.Add(this.Method, this.GuardFunc.bind(this), 400)
   }
 
   Detach() {
-    JSHook.Finalizers.Remove(this.Method, this.HookID)
+    API.JSHook.Finalizers.Remove(this.Method, this.HookID)
   }
 }

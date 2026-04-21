@@ -41,12 +41,12 @@ export default class ChanceThrower extends HookBase {
   FinalizerHookID = undefined
 
   Attach() {
-    this.PrefixHookID = JSHook.Prefixes.Add(this.Method, new JSHook.JSPrefix(this.SkipOriginalPrefix.bind(this)), 700)
-    this.FinalizerHookID = JSHook.Finalizers.Add(this.Method, new JSHook.JSFinalizer(this.ThrowingFinalizer.bind(this)), 700)
+    this.PrefixHookID = API.JSHook.Prefixes.Add(this.Method, this.SkipOriginalPrefix.bind(this), 700)
+    this.FinalizerHookID = API.JSHook.Finalizers.Add(this.Method, this.ThrowingFinalizer.bind(this), 700)
   }
 
   Detach() {
-    JSHook.Prefixes.Remove(this.Method, this.PrefixHookID)
-    JSHook.Finalizers.Remove(this.Method, this.FinalizerHookID)
+    API.JSHook.Prefixes.Remove(this.Method, this.PrefixHookID)
+    API.JSHook.Finalizers.Remove(this.Method, this.FinalizerHookID)
   }
 }

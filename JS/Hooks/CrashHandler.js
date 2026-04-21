@@ -20,10 +20,10 @@ export default class CrashHandler extends HookBase {
   }
 
   Attach() {
-    this.HookID = JSHook.Prefixes.Add(this.Method, new JSHook.JSPrefix(this.Prefix.bind(this)))
+    this.HookID = API.JSHook.Prefixes.Add(this.Method, this.Prefix.bind(this))
   }
 
   Detach() {
-    JSHook.Prefixes.Remove(this.Method, this.HookID)
+    API.JSHook.Prefixes.Remove(this.Method, this.HookID)
   }
 }
