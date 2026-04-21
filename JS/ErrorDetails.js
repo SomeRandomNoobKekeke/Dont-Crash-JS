@@ -21,7 +21,7 @@ export default class ErrorDetails {
     this.Exception = exception
     this.Instance = instance
     this.Args = Object.assign({}, args)
-    this.StackTrace = AudioParam.Utils.GetStackTrace()
+    this.StackTrace = API.Utils.GetStackTrace()
 
 
 
